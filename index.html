@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>広告入稿指示書</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --primary-dark: #1d4ed8;
+    --google: #4285f4;
+    --meta: #1877f2;
+    --yahoo: #ff0033;
+    --success: #16a34a;
+    --border: #e2e8f0;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --required: #ef4444;
+    --optional: #94a3b8;
+    --radius: 10px;
+    --shadow: 0 1px 4px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.04);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  /* ── Layout ── */
+  .page-header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 6px rgba(0,0,0,.06);
+  }
+  .page-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -.3px;
+  }
+  .page-header .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .main { max-width: 900px; margin: 0 auto; padding: 28px 16px 60px; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px; border-radius: 7px; font-size: 13px; font-weight: 600;
+    border: none; cursor: pointer; transition: all .15s;
+    text-decoration: none; white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover { border-color: #94a3b8; background: var(--bg); }
+  .btn-danger { background: #fee2e2; color: var(--required); border: 1.5px solid #fca5a5; }
+  .btn-danger:hover { background: #fecaca; }
+  .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* ── Media selector ── */
+  .media-selector {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .media-selector h2 { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 14px; }
+  .media-options { display: flex; gap: 12px; flex-wrap: wrap; }
+  .media-option { display: none; }
+  .media-option + label {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 20px; border-radius: 8px;
+    border: 2px solid var(--border); cursor: pointer;
+    font-size: 14px; font-weight: 600;
+    transition: all .15s; user-select: none;
+    background: var(--bg);
+  }
+  .media-option + label .dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid currentColor; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .media-option + label .dot::after {
+    content: ''; width: 8px; height: 8px; border-radius: 50%;
+    background: currentColor; opacity: 0; transition: opacity .1s;
+  }
+  .media-option:checked + label .dot::after { opacity: 1; }
+  #chk-google + label { color: var(--google); }
+  #chk-google:checked + label { border-color: var(--google); background: #f0f7ff; }
+  #chk-meta + label { color: var(--meta); }
+  #chk-meta:checked + label { border-color: var(--meta); background: #eff6ff; }
+  #chk-yahoo + label { color: var(--yahoo); }
+  #chk-yahoo:checked + label { border-color: var(--yahoo); background: #fff5f5; }
+
+  /* ── Cards / Sections ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-header h2 { font-size: 15px; font-weight: 700; }
+  .section-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 20px; letter-spacing: .3px;
+  }
+  .badge-google { background: #e8f0fe; color: #1a56db; }
+  .badge-meta   { background: #e7f3ff; color: #1877f2; }
+  .badge-yahoo  { background: #fff0f0; color: #cc0000; }
+  .badge-common { background: #f1f5f9; color: #475569; }
+  .card-body { padding: 20px 24px; }
+
+  /* ── Sub sections inside card ── */
+  .sub-section { margin-bottom: 24px; }
+  .sub-section:last-child { margin-bottom: 0; }
+  .sub-section-title {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .5px;
+    margin-bottom: 14px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Form fields ── */
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .field-grid.single { grid-template-columns: 1fr; }
+  .field-grid.two-col { grid-template-columns: 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    font-size: 12px; font-weight: 600; color: #374151;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .badge-req {
+    font-size: 10px; font-weight: 700; padding: 1px 6px;
+    border-radius: 3px; background: #fee2e2; color: var(--required);
+  }
+  .badge-opt {
+    font-size: 10px; font-weight: 600; padding: 1px 6px;
+    border-radius: 3px; background: #f1f5f9; color: var(--optional);
+  }
+  .field input[type="text"],
+  .field input[type="url"],
+  .field input[type="number"],
+  .field input[type="date"],
+  .field select,
+  .field textarea {
+    width: 100%; border: 1.5px solid var(--border);
+    border-radius: 6px; padding: 8px 10px;
+    font-size: 13px; color: var(--text);
+    background: var(--card); transition: border-color .15s, box-shadow .15s;
+    font-family: inherit;
+    -webkit-appearance: none;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+  }
+  .field textarea { resize: vertical; min-height: 90px; }
+  .field textarea.tall { min-height: 160px; }
+  .char-hint {
+    font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .char-count { font-weight: 600; }
+  .char-count.warn { color: #f59e0b; }
+  .char-count.over { color: var(--required); }
+
+  /* ── Media sections toggle ── */
+  .media-section { display: none; }
+  .media-section.visible { display: block; }
+
+  /* ── Print / PDF ── */
+  .print-header { display: none; }
+
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    .page-header, .media-selector, .header-actions,
+    .btn, [data-no-print] { display: none !important; }
+    .print-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 18pt; padding-bottom: 8pt;
+      border-bottom: 2px solid #333;
+    }
+    .print-header h1 { font-size: 20pt; font-weight: 800; }
+    .print-header .print-date { font-size: 10pt; color: #555; }
+    .main { max-width: 100%; padding: 0; margin: 0; }
+    .card { box-shadow: none; border: 1px solid #ccc; margin-bottom: 14pt; break-inside: avoid; }
+    .card-header { background: #f5f5f5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .media-section { display: block !important; }
+    .media-section:not(.visible) { display: none !important; }
+    .field input, .field select, .field textarea { border: 1px solid #bbb !important; box-shadow: none !important; }
+    @page { margin: 15mm 12mm; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .page-header { flex-wrap: wrap; gap: 10px; }
+    .field-grid.two-col { grid-template-columns: 1fr; }
+    .card-body { padding: 16px; }
+    .card-header { padding: 14px 16px; }
+    .media-option + label { padding: 10px 14px; font-size: 13px; }
+  }
+
+  /* ── Alert / notice ── */
+  .notice {
+    background: #fefce8; border: 1px solid #fde047;
+    border-radius: 7px; padding: 12px 16px;
+    font-size: 12px; color: #713f12;
+    margin-bottom: 20px;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .notice svg { flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center; padding: 48px 24px;
+    color: var(--muted);
+  }
+  .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: .35; }
+  .empty-state p { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- ページヘッダー -->
+<header class="page-header" data-no-print>
+  <div>
+    <h1>広告入稿指示書</h1>
+    <div class="subtitle">Ad Submission Instruction Sheet</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="resetAll()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      リセット
+    </button>
+    <button class="btn btn-primary" onclick="printDoc()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      PDF出力 / 印刷
+    </button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- 印刷時ヘッダー -->
+  <div class="print-header">
+    <h1>広告入稿指示書</h1>
+    <div class="print-date" id="print-date"></div>
+  </div>
+
+  <!-- 媒体選択 -->
+  <div class="media-selector" data-no-print>
+    <h2>配信媒体を選択</h2>
+    <div class="media-options">
+      <input type="checkbox" class="media-option" id="chk-google" onchange="toggleSection('google', this.checked)">
+      <label for="chk-google">
+        <span class="dot"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Google広告
+      </label>
+
+      <input type="checkbox" class="media-option" id="chk-meta" onchange="toggleSection('meta', this.checked)">
+      <label for="chk-meta">
+        <span class="dot"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#1877f2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        Meta広告
+      </label>
+
+      <input type="checkbox" class="media-option" id="chk-yahoo" onchange="toggleSection('yahoo', this.checked)">
+      <label for="chk-yahoo">
+        <span class="dot"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24"><text x="2" y="18" font-size="16" font-weight="900" fill="#ff0033">Y!</text></svg>
+        Yahoo!広告
+      </label>
+    </div>
+  </div>
+
+  <!-- 空の状態 -->
+  <div id="empty-state" class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+    <p>上のチェックボックスで配信媒体を選択してください</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  基本情報（全媒体共通） -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="common-section" class="card" style="display:none;">
+    <div class="card-header">
+      <h2>基本情報</h2>
+      <span class="section-badge badge-common">全媒体共通</span>
+    </div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>クライアント名 <span class="badge-req">必須</span></label>
+          <input type="text" id="client-name" placeholder="例：株式会社〇〇">
+        </div>
+        <div class="field">
+          <label>キャンペーン名 <span class="badge-req">必須</span></label>
+          <input type="text" id="campaign-name" placeholder="例：2024年春季プロモーション">
+        </div>
+        <div class="field">
+          <label>配信開始日 <span class="badge-req">必須</span></label>
+          <input type="date" id="start-date">
+        </div>
+        <div class="field">
+          <label>配信終了日 <span class="badge-req">必須</span></label>
+          <input type="date" id="end-date">
+        </div>
+        <div class="field">
+          <label>月次予算 <span class="badge-req">必須</span></label>
+          <input type="text" id="budget" placeholder="例：500,000円">
+        </div>
+        <div class="field">
+          <label>ターゲット地域 <span class="badge-req">必須</span></label>
+          <input type="text" id="target-area" placeholder="例：東京都・神奈川県">
+        </div>
+        <div class="field">
+          <label>目標KPI <span class="badge-req">必須</span></label>
+          <select id="kpi-type">
+            <option value="">選択してください</option>
+            <option>CPA目標</option>
+            <option>ROAS目標</option>
+            <option>CPM目標</option>
+            <option>クリック数最大化</option>
+            <option>その他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>KPI目標値 <span class="badge-req">必須</span></label>
+          <input type="text" id="kpi-value" placeholder="例：3,000円 / 500%">
+        </div>
+        <div class="field full">
+          <label>ランディングページURL <span class="badge-req">必須</span></label>
+          <input type="url" id="lp-url" placeholder="https://example.com/lp">
+        </div>
+        <div class="field full">
+          <label>ターゲット設定メモ <span class="badge-opt">任意</span></label>
+          <textarea id="target-memo" placeholder="ターゲットユーザーの詳細（年齢・性別・興味関心など）"></textarea>
+        </div>
+        <div class="field full">
+          <label>備考・特記事項 <span class="badge-opt">任意</span></label>
+          <textarea id="remarks" placeholder="その他、制作・入稿に関する特記事項があれば記入してください"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  Google広告セクション -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="section-google" class="media-section card">
+    <div class="card-header" style="background:#f0f7ff;">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fbbc05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#ea4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      <h2>Google広告</h2>
+      <span class="section-badge badge-google">Google Ads</span>
+    </div>
+    <div class="card-body">
+      <!-- 配信設定 -->
+      <div class="sub-section">
+        <div class="sub-section-title">配信設定</div>
+        <div class="field-grid two-col">
+          <div class="field">
+            <label>キャンペーンタイプ <span class="badge-req">必須</span></label>
+            <select id="g-campaign-type">
+              <option value="">選択してください</option>
+              <option>検索</option>
+              <option>ディスプレイ</option>
+              <option>P-MAX</option>
+              <option>動画</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>入札戦略 <span class="badge-req">必須</span></label>
+            <select id="g-bidding">
+              <option value="">選択してください</option>
+              <option>目標CPA</option>
+              <option>目標ROAS</option>
+              <option>クリック数最大化</option>
+              <option>手動CPC</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>除外キーワード <span class="badge-opt">任意</span></label>
+            <textarea id="g-negative-kw" placeholder="1行に1キーワードを入力&#10;例：無料&#10;例：競合社名"></textarea>
+            <div class="char-hint"><span>1行につき1キーワード</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- テキスト原稿（RSA）-->
+      <div class="sub-section">
+        <div class="sub-section-title">テキスト原稿（RSA）</div>
+        <div class="notice">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>見出し：最大<strong>30文字</strong>×最大15本（最低3本必須）／説明文：最大<strong>90文字</strong>×最大4本（最低2本必須）</span>
+        </div>
+        <div class="field-grid single">
+          <div class="field">
+            <label>見出し（1行1本） <span class="badge-req">必須</span></label>
+            <textarea class="tall" id="g-headlines" placeholder="見出し1（30文字以内）&#10;見出し2（30文字以内）&#10;見出し3（30文字以内）&#10;見出し4（任意）&#10;..." oninput="countLines(this, 'g-hl-count', 30, 15)"></textarea>
+            <div class="char-hint">
+              <span>各行30文字以内・最低3本</span>
+              <span class="char-count" id="g-hl-count">0 / 15本</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>説明文（1行1本） <span class="badge-req">必須</span></label>
+            <textarea id="g-descriptions" placeholder="説明文1（90文字以内）&#10;説明文2（90文字以内）&#10;..." oninput="countLines(this, 'g-desc-count', 90, 4)"></textarea>
+            <div class="char-hint">
+              <span>各行90文字以内・最低2本</span>
+              <span class="char-count" id="g-desc-count">0 / 4本</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  Meta広告セクション -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="section-meta" class="media-section card">
+    <div class="card-header" style="background:#eff6ff;">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#1877f2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+      <h2>Meta広告</h2>
+      <span class="section-badge badge-meta">Facebook / Instagram</span>
+    </div>
+    <div class="card-body">
+      <!-- 配信設定 -->
+      <div class="sub-section">
+        <div class="sub-section-title">配信設定</div>
+        <div class="field-grid two-col">
+          <div class="field">
+            <label>キャンペーン目的 <span class="badge-req">必須</span></label>
+            <select id="m-objective">
+              <option value="">選択してください</option>
+              <option>コンバージョン</option>
+              <option>トラフィック</option>
+              <option>認知</option>
+              <option>リード獲得</option>
+              <option>エンゲージメント</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>配信面 <span class="badge-req">必須</span></label>
+            <select id="m-placement">
+              <option value="">選択してください</option>
+              <option>Advantage+自動</option>
+              <option>Facebookのみ</option>
+              <option>Instagramのみ</option>
+              <option>手動指定</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>オーディエンス <span class="badge-opt">任意</span></label>
+            <input type="text" id="m-audience" placeholder="例：類似オーディエンス・リターゲティング">
+          </div>
+          <div class="field">
+            <label>ピクセルID <span class="badge-opt">任意</span></label>
+            <input type="text" id="m-pixel" placeholder="例：123456789012345">
+          </div>
+        </div>
+      </div>
+
+      <!-- テキスト原稿 -->
+      <div class="sub-section">
+        <div class="sub-section-title">テキスト原稿</div>
+        <div class="field-grid">
+          <div class="field full">
+            <label>メインテキスト <span class="badge-req">必須</span></label>
+            <textarea id="m-body" placeholder="広告本文（125文字推奨）" oninput="countChars(this, 'm-body-count', 125)"></textarea>
+            <div class="char-hint">
+              <span>125文字推奨</span>
+              <span class="char-count" id="m-body-count">0文字</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>見出し <span class="badge-req">必須</span></label>
+            <input type="text" id="m-headline" placeholder="40文字以内" oninput="countCharsInput(this, 'm-hl-count', 40)">
+            <div class="char-hint">
+              <span>40文字以内</span>
+              <span class="char-count" id="m-hl-count">0 / 40文字</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>CTAボタン <span class="badge-req">必須</span></label>
+            <select id="m-cta">
+              <option value="">選択してください</option>
+              <option>詳しくはこちら</option>
+              <option>今すぐ購入</option>
+              <option>申し込む</option>
+              <option>無料で試す</option>
+              <option>お問い合わせ</option>
+              <option>ダウンロード</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>説明文 <span class="badge-opt">任意</span></label>
+            <input type="text" id="m-desc" placeholder="30文字以内" oninput="countCharsInput(this, 'm-desc-count', 30)">
+            <div class="char-hint">
+              <span>30文字以内</span>
+              <span class="char-count" id="m-desc-count">0 / 30文字</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!--  Yahoo!広告セクション -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div id="section-yahoo" class="media-section card">
+    <div class="card-header" style="background:#fff5f5;">
+      <svg width="20" height="20" viewBox="0 0 24 24"><text x="2" y="18" font-size="16" font-weight="900" fill="#ff0033">Y!</text></svg>
+      <h2>Yahoo!広告</h2>
+      <span class="section-badge badge-yahoo">Yahoo! Ads</span>
+    </div>
+    <div class="card-body">
+      <!-- 配信設定 -->
+      <div class="sub-section">
+        <div class="sub-section-title">配信設定</div>
+        <div class="field-grid two-col">
+          <div class="field">
+            <label>広告タイプ <span class="badge-req">必須</span></label>
+            <select id="y-type">
+              <option value="">選択してください</option>
+              <option>検索広告</option>
+              <option>ディスプレイ広告YDA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>入札タイプ <span class="badge-req">必須</span></label>
+            <select id="y-bidding">
+              <option value="">選択してください</option>
+              <option>目標CPA</option>
+              <option>目標ROAS</option>
+              <option>クリック重視</option>
+              <option>手動</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>除外キーワード <span class="badge-opt">任意</span></label>
+            <textarea id="y-negative-kw" placeholder="1行に1キーワードを入力&#10;例：無料&#10;例：競合社名"></textarea>
+            <div class="char-hint"><span>1行につき1キーワード</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- テキスト原稿（RSA）-->
+      <div class="sub-section">
+        <div class="sub-section-title">テキスト原稿（RSA）</div>
+        <div class="notice">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>タイトル：最大<strong>30文字</strong>×最大15本（最低3本必須）／説明文：最大<strong>90文字</strong>×最大4本（最低2本必須）</span>
+        </div>
+        <div class="field-grid single">
+          <div class="field">
+            <label>タイトル（1行1本） <span class="badge-req">必須</span></label>
+            <textarea class="tall" id="y-titles" placeholder="タイトル1（30文字以内）&#10;タイトル2（30文字以内）&#10;タイトル3（30文字以内）&#10;タイトル4（任意）&#10;..." oninput="countLines(this, 'y-title-count', 30, 15)"></textarea>
+            <div class="char-hint">
+              <span>各行30文字以内・最低3本</span>
+              <span class="char-count" id="y-title-count">0 / 15本</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>説明文（1行1本） <span class="badge-req">必須</span></label>
+            <textarea id="y-descriptions" placeholder="説明文1（90文字以内）&#10;説明文2（90文字以内）&#10;..." oninput="countLines(this, 'y-desc-count', 90, 4)"></textarea>
+            <div class="char-hint">
+              <span>各行90文字以内・最低2本</span>
+              <span class="char-count" id="y-desc-count">0 / 4本</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.main -->
+
+<script>
+  // ─── 媒体セクション表示切替 ───
+  const activeSections = new Set();
+
+  function toggleSection(media, show) {
+    const el = document.getElementById('section-' + media);
+    const common = document.getElementById('common-section');
+    const empty = document.getElementById('empty-state');
+
+    if (show) {
+      activeSections.add(media);
+      el.classList.add('visible');
+    } else {
+      activeSections.delete(media);
+      el.classList.remove('visible');
+    }
+
+    const hasAny = activeSections.size > 0;
+    common.style.display = hasAny ? '' : 'none';
+    empty.style.display  = hasAny ? 'none' : '';
+  }
+
+  // ─── 文字カウント（textarea・行数） ───
+  function countLines(el, counterId, maxLen, maxLines) {
+    const lines = el.value.split('\n').filter(l => l.trim() !== '');
+    const count = lines.length;
+    const span = document.getElementById(counterId);
+    span.textContent = count + ' / ' + maxLines + '本';
+    span.className = 'char-count' + (count > maxLines ? ' over' : count >= maxLines * 0.8 ? ' warn' : '');
+    // 各行の文字数チェック
+    lines.forEach(line => {
+      if (line.length > maxLen) {
+        span.className = 'char-count over';
+      }
+    });
+  }
+
+  // ─── 文字カウント（textarea） ───
+  function countChars(el, counterId, recommended) {
+    const len = el.value.length;
+    const span = document.getElementById(counterId);
+    span.textContent = len + '文字';
+    span.className = 'char-count' + (len > recommended * 1.5 ? ' over' : len > recommended ? ' warn' : '');
+  }
+
+  // ─── 文字カウント（input） ───
+  function countCharsInput(el, counterId, max) {
+    const len = el.value.length;
+    const span = document.getElementById(counterId);
+    span.textContent = len + ' / ' + max + '文字';
+    span.className = 'char-count' + (len > max ? ' over' : len >= max * 0.9 ? ' warn' : '');
+  }
+
+  // ─── リセット ───
+  function resetAll() {
+    if (!confirm('全フィールドの入力内容をクリアしますか？')) return;
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      if (el.type === 'checkbox') {
+        el.checked = false;
+      } else {
+        el.value = '';
+      }
+    });
+    // カウンター初期化
+    document.querySelectorAll('.char-count').forEach(el => {
+      el.textContent = el.textContent.includes('本') ? '0 / ' + el.textContent.split('/')[1].trim() : '0文字';
+      el.className = 'char-count';
+    });
+    // セクション非表示
+    activeSections.clear();
+    document.querySelectorAll('.media-section').forEach(el => el.classList.remove('visible'));
+    document.getElementById('common-section').style.display = 'none';
+    document.getElementById('empty-state').style.display = '';
+  }
+
+  // ─── PDF出力 / 印刷 ───
+  function printDoc() {
+    const now = new Date();
+    const dateStr = now.getFullYear() + '年' +
+      String(now.getMonth() + 1).padStart(2, '0') + '月' +
+      String(now.getDate()).padStart(2, '0') + '日 出力';
+    document.getElementById('print-date').textContent = dateStr;
+    window.print();
+  }
+
+  // ─── 初期化 ───
+  document.getElementById('common-section').style.display = 'none';
+</script>
+</body>
+</html>
